@@ -40,3 +40,8 @@ CREATE POLICY "lh_prestamos_delete" ON lh_prestamos FOR DELETE TO anon, authenti
 -- 6. Permiso para ejecutar las funciones RPC transaccionales
 GRANT EXECUTE ON FUNCTION lh_registrar_prestamo(BIGINT, BIGINT, INT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION lh_registrar_devolucion(BIGINT) TO anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.lh_libros TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.lh_usuarios TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.lh_prestamos TO anon;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon;
