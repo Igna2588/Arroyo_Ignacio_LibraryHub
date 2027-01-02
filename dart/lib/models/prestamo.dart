@@ -1,23 +1,39 @@
-class Prestamo {
-  final int? id;
+import 'entidad.dart';
+
+class Prestamo extends Entidad {
   final int libroId;
   final int usuarioId;
   final DateTime fechaPrestamo;
   final DateTime fechaVencimiento;
   final DateTime? fechaDevolucion;
-  final String estado;
+  String _estado;
   final DateTime? createdAt;
 
   Prestamo({
-    this.id,
+    super.id,
     required this.libroId,
     required this.usuarioId,
     required this.fechaPrestamo,
     required this.fechaVencimiento,
     this.fechaDevolucion,
-    this.estado = 'activo',
+    String estado = 'activo',
     this.createdAt,
-  });
+  }) : _estado = estado;
+
+  // Getter y setter con validación para el estado del préstamo
+  String get estado => _estado;
+
+  set estado(String nuevoEstado) {
+    final estadoLimpio = nuevoEstado.trim().toLowerCase();
+    if (estadoLimpio != 'activo' &&
+        estadoLimpio != 'devuelto' &&
+        estadoLimpio != 'retrasado') {
+      throw ArgumentError(
+        'El estado "$nuevoEstado" no es válido. Usa "activo", "devuelto" o "retrasado".',
+      );
+    }
+    _estado = estadoLimpio;
+  }
 
   factory Prestamo.fromJson(Map<String, dynamic> json) {
     return Prestamo(
@@ -36,6 +52,7 @@ class Prestamo {
     );
   }
 
+  @override
   Map<String, dynamic> toJson() {
     return {
       'libro_id': libroId,
@@ -45,7 +62,7 @@ class Prestamo {
       'fecha_devolucion': fechaDevolucion != null
           ? _formatearFecha(fechaDevolucion!)
           : null,
-      'estado': estado,
+      'estado': _estado,
     };
   }
 
@@ -55,10 +72,12 @@ class Prestamo {
 
   @override
   String toString() {
-    final dev = fechaDevolucion != null ? _formatearFecha(fechaDevolucion!) : '-';
+    final devolucionTexto = fechaDevolucion != null
+        ? _formatearFecha(fechaDevolucion!)
+        : '-';
     return '[$id] Libro #$libroId -> Usuario #$usuarioId | '
         'Préstamo: ${_formatearFecha(fechaPrestamo)} | '
         'Vence: ${_formatearFecha(fechaVencimiento)} | '
-        'Dev: $dev | Estado: $estado';
+        'Dev: $devolucionTexto | Estado: $_estado';
   }
 }

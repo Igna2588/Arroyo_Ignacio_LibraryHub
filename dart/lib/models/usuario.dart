@@ -1,19 +1,33 @@
-class Usuario {
-  final int? id;
+import 'entidad.dart';
+
+class Usuario extends Entidad {
   final String nombre;
   final String email;
   final String? telefono;
-  final String estado;
+  String _estado;
   final DateTime? createdAt;
 
   Usuario({
-    this.id,
+    super.id,
     required this.nombre,
     required this.email,
     this.telefono,
-    this.estado = 'activo',
+    String estado = 'activo',
     this.createdAt,
-  });
+  }) : _estado = estado;
+
+  // Getter y setter con validación para el estado del usuario
+  String get estado => _estado;
+
+  set estado(String nuevoEstado) {
+    final estadoLimpio = nuevoEstado.trim().toLowerCase();
+    if (estadoLimpio != 'activo' && estadoLimpio != 'suspendido') {
+      throw ArgumentError(
+        'El estado "$nuevoEstado" no es válido. Usa "activo" o "suspendido".',
+      );
+    }
+    _estado = estadoLimpio;
+  }
 
   factory Usuario.fromJson(Map<String, dynamic> json) {
     return Usuario(
@@ -28,17 +42,18 @@ class Usuario {
     );
   }
 
+  @override
   Map<String, dynamic> toJson() {
     return {
       'nombre': nombre,
       'email': email,
       'telefono': telefono,
-      'estado': estado,
+      'estado': _estado,
     };
   }
 
   @override
   String toString() {
-    return '[$id] $nombre ($email) | Tel: ${telefono ?? '-'} | Estado: $estado';
+    return '[$id] $nombre ($email) | Tel: ${telefono ?? '-'} | Estado: $_estado';
   }
 }

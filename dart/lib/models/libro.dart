@@ -1,25 +1,38 @@
-class Libro {
-  final int? id;
+import 'entidad.dart';
+
+class Libro extends Entidad {
   final String titulo;
   final String autor;
   final String? isbn;
   final int anioPublicacion;
   final String? categoria;
   final int stockTotal;
-  final int stockDisponible;
+  int _stockDisponible;
   final DateTime? createdAt;
 
   Libro({
-    this.id,
+    super.id,
     required this.titulo,
     required this.autor,
     required this.anioPublicacion,
     this.isbn,
     this.categoria,
     this.stockTotal = 1,
-    this.stockDisponible = 1,
+    int stockDisponible = 1,
     this.createdAt,
-  });
+  }) : _stockDisponible = stockDisponible;
+
+  // Getter y setter con validación para el stock disponible
+  int get stockDisponible => _stockDisponible;
+
+  set stockDisponible(int nuevoStock) {
+    if (nuevoStock < 0 || nuevoStock > stockTotal) {
+      throw ArgumentError(
+        'El stock disponible ($nuevoStock) debe estar entre 0 y $stockTotal.',
+      );
+    }
+    _stockDisponible = nuevoStock;
+  }
 
   factory Libro.fromJson(Map<String, dynamic> json) {
     return Libro(
@@ -37,6 +50,7 @@ class Libro {
     );
   }
 
+  @override
   Map<String, dynamic> toJson() {
     return {
       'titulo': titulo,
@@ -45,12 +59,12 @@ class Libro {
       'isbn': isbn,
       'categoria': categoria,
       'stock_total': stockTotal,
-      'stock_disponible': stockDisponible,
+      'stock_disponible': _stockDisponible,
     };
   }
 
   @override
   String toString() {
-    return '[$id] $titulo - $autor | Disp: $stockDisponible/$stockTotal';
+    return '[$id] $titulo - $autor | Disp: $_stockDisponible/$stockTotal';
   }
 }
