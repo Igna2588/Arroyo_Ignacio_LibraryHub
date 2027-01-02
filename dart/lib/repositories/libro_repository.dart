@@ -3,7 +3,7 @@ import 'package:supabase/supabase.dart';
 import '../config/supabase_config.dart';
 import '../models/libro.dart';
 
-class LibroService {
+class LibroRepository {
   final SupabaseClient _client = SupabaseConfig.client;
   static const String _tabla = 'lh_libros';
 

@@ -1,8 +1,9 @@
 import 'package:supabase/supabase.dart';
+
 import '../config/supabase_config.dart';
 import '../models/usuario.dart';
 
-class UsuarioService {
+class UsuarioRepository {
   final SupabaseClient _client = SupabaseConfig.client;
   static const String _tabla = 'lh_usuarios';
 

@@ -1,17 +1,16 @@
 import '../models/libro.dart';
-import '../models/prestamo.dart';
 import '../models/usuario.dart';
 import '../services/estadisticas_service.dart';
-import '../services/libro_service.dart';
-import '../services/prestamo_service.dart';
-import '../services/usuario_service.dart';
+import '../repositories/libro_repository.dart';
+import '../repositories/prestamo_repository.dart';
+import '../repositories/usuario_repository.dart';
 import '../utils/input_utils.dart';
 import '../services/biblioteca_service.dart';
 
 class MenuPrincipal {
-  final LibroService _libroService = LibroService();
-  final UsuarioService _usuarioService = UsuarioService();
-  final PrestamoService _prestamoService = PrestamoService();
+  final LibroRepository _libroService = LibroRepository();
+  final UsuarioRepository _usuarioService = UsuarioRepository();
+  final PrestamoRepository _prestamoService = PrestamoRepository();
   final BibliotecaService _bibliotecaService = BibliotecaService();
   final EstadisticasService _statsService = EstadisticasService();
 
