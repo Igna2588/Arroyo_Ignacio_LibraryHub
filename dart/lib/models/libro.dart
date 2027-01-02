@@ -3,6 +3,7 @@ class Libro {
   final String titulo;
   final String autor;
   final String? isbn;
+  final int anioPublicacion;
   final String? categoria;
   final int stockTotal;
   final int stockDisponible;
@@ -12,6 +13,7 @@ class Libro {
     this.id,
     required this.titulo,
     required this.autor,
+    required this.anioPublicacion,
     this.isbn,
     this.categoria,
     this.stockTotal = 1,
@@ -24,6 +26,7 @@ class Libro {
       id: json['id'] as int?,
       titulo: json['titulo'] as String,
       autor: json['autor'] as String,
+      anioPublicacion: json['anio_publicacion'] as int,
       isbn: json['isbn'] as String?,
       categoria: json['categoria'] as String?,
       stockTotal: json['stock_total'] as int? ?? 0,
@@ -38,6 +41,7 @@ class Libro {
     return {
       'titulo': titulo,
       'autor': autor,
+      'anio_publicacion': anioPublicacion,
       'isbn': isbn,
       'categoria': categoria,
       'stock_total': stockTotal,
