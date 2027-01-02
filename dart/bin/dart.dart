@@ -1,55 +1,53 @@
-import 'package:dart/models/libro.dart';
-import 'package:dart/services/libro_service.dart';
+import 'package:dart/models/prestamo.dart';
+import 'package:dart/services/prestamo_service.dart';
 
 Future<void> main() async {
-  final libroService = LibroService();
+  final prestamoService = PrestamoService();
 
-  print('--- Conectando con LibraryHub ---');
+  print('--- Probando CRUD de Préstamos en LibraryHub ---');
   try {
     // 1. LEER todos
-    print('\n1. Libros actuales:');
-    final libros = await libroService.obtenerTodos();
-    for (final libro in libros) {
-      print(libro);
+    print('\n1. Préstamos actuales:');
+    final prestamos = await prestamoService.obtenerTodos();
+    for (final prestamo in prestamos) {
+      print(prestamo);
     }
 
-    // 2. CREAR un libro de prueba
-    print('\n2. Creando libro de prueba...');
-    final nuevoLibro = Libro(
-      titulo: 'Libro de Prueba',
-      autor: 'Ignacio Arroyo',
-      anioPublicacion: 2025,
-      isbn: '978-0-00-000000-1',
-      categoria: 'Pruebas',
-      stockTotal: 3,
-      stockDisponible: 3,
+    // 2. CREAR un préstamo de prueba
+    print('\n2. Creando préstamo de prueba...');
+    final hoy = DateTime.now();
+    final nuevoPrestamo = Prestamo(
+      libroId: 1,
+      usuarioId: 1,
+      fechaPrestamo: hoy,
+      fechaVencimiento: hoy.add(const Duration(days: 14)),
+      estado: 'activo',
     );
-    final creado = await libroService.crear(nuevoLibro);
+    final creado = await prestamoService.crear(nuevoPrestamo);
     print('Creado con éxito: $creado');
 
-    // 3. ACTUALIZAR ese libro recién creado
-    print('\n3. Actualizando el libro de prueba...');
-    final libroModificado = Libro(
-      titulo: 'Libro de Prueba (Editado)',
-      autor: 'Ignacio Arroyo',
-      anioPublicacion: 2026,
-      isbn: '978-0-00-000000-1',
-      categoria: 'Pruebas',
-      stockTotal: 5,
-      stockDisponible: 4,
+    // 3. ACTUALIZAR (simulamos que el usuario devuelve el libro hoy)
+    print('\n3. Actualizando préstamo a devuelto...');
+    final prestamoDevuelto = Prestamo(
+      libroId: creado.libroId,
+      usuarioId: creado.usuarioId,
+      fechaPrestamo: creado.fechaPrestamo,
+      fechaVencimiento: creado.fechaVencimiento,
+      fechaDevolucion: hoy,
+      estado: 'devuelto',
     );
-    final actualizado = await libroService.actualizar(
+    final actualizado = await prestamoService.actualizar(
       creado.id!,
-      libroModificado,
+      prestamoDevuelto,
     );
     print('Actualizado con éxito: $actualizado');
 
-    // 4. ELIMINAR ese libro de prueba para dejar la BD limpia
-    print('\n4. Borrando el libro de prueba...');
-    await libroService.eliminar(creado.id!);
+    // 4. ELIMINAR ese préstamo de prueba para dejar la BD limpia
+    print('\n4. Borrando el préstamo de prueba...');
+    await prestamoService.eliminar(creado.id!);
     print('Eliminado con éxito.');
 
-    print('\n¡CRUD de libros verificado al 100%!');
+    print('\n¡CRUD de préstamos verificado!');
   } catch (e) {
     print('Ocurrió un error en la prueba: $e');
   }
