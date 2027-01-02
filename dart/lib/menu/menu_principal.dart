@@ -6,11 +6,13 @@ import '../services/libro_service.dart';
 import '../services/prestamo_service.dart';
 import '../services/usuario_service.dart';
 import '../utils/input_utils.dart';
+import '../services/biblioteca_service.dart';
 
 class MenuPrincipal {
   final LibroService _libroService = LibroService();
   final UsuarioService _usuarioService = UsuarioService();
   final PrestamoService _prestamoService = PrestamoService();
+  final BibliotecaService _bibliotecaService = BibliotecaService();
   final EstadisticasService _statsService = EstadisticasService();
 
   Future<void> iniciar() async {
@@ -232,17 +234,19 @@ class MenuPrincipal {
       print('\n--- GESTIÓN DE PRÉSTAMOS ---');
       print('1. Listar préstamos');
       print('2. Filtrar préstamos por estado');
-      print('3. Registrar nuevo préstamo');
+      print('3. Realizar préstamo (descuenta stock)');
+      print('4. Devolver préstamo (suma stock)');
+      print('5. Detectar y actualizar préstamos vencidos');
       print('0. Volver al menú principal');
 
-      final opcion = InputUtils.leerEntero('Elige una opción', min: 0, max: 3);
+      final opcion = InputUtils.leerEntero('Elige una opción', min: 0, max: 5);
       try {
         switch (opcion) {
           case 1:
             final prestamos = await _prestamoService.obtenerTodos();
             print('\nPréstamos (${prestamos.length}):');
-            for (final p in prestamos) {
-              print('  $p');
+            for (final prestamo in prestamos) {
+              print('  $prestamo');
             }
             InputUtils.pausar();
             break;
@@ -256,8 +260,8 @@ class MenuPrincipal {
             if (filtrados.isEmpty) {
               print('No hay préstamos con estado "$estado".');
             } else {
-              for (final p in filtrados) {
-                print('  $p');
+              for (final prestamo in filtrados) {
+                print('  $prestamo');
               }
             }
             InputUtils.pausar();
@@ -265,18 +269,38 @@ class MenuPrincipal {
           case 3:
             final libroId = InputUtils.leerEntero('ID del libro', min: 1);
             final usuarioId = InputUtils.leerEntero('ID del usuario', min: 1);
-            final hoy = DateTime.now();
-            final vence = InputUtils.leerFecha('Fecha de vencimiento');
-            final creado = await _prestamoService.crear(
-              Prestamo(
-                libroId: libroId,
-                usuarioId: usuarioId,
-                fechaPrestamo: hoy,
-                fechaVencimiento: vence,
-                estado: 'activo',
-              ),
+            final fechaVencimiento = InputUtils.leerFecha(
+              'Fecha de vencimiento',
             );
-            print('Préstamo registrado: $creado');
+            final creado = await _bibliotecaService.realizarPrestamo(
+              libroId: libroId,
+              usuarioId: usuarioId,
+              fechaVencimiento: fechaVencimiento,
+            );
+            print('Préstamo realizado y stock actualizado: $creado');
+            InputUtils.pausar();
+            break;
+          case 4:
+            final prestamoId = InputUtils.leerEntero(
+              'ID del préstamo a devolver',
+              min: 1,
+            );
+            final devuelto = await _bibliotecaService.devolverPrestamo(
+              prestamoId,
+            );
+            print('Préstamo devuelto y stock restaurado: $devuelto');
+            InputUtils.pausar();
+            break;
+          case 5:
+            final vencidos = await _bibliotecaService.detectarVencidos();
+            if (vencidos.isEmpty) {
+              print('No hay préstamos vencidos actualmente.');
+            } else {
+              print('\nPréstamos vencidos detectados (${vencidos.length}):');
+              for (final prestamo in vencidos) {
+                print('  $prestamo');
+              }
+            }
             InputUtils.pausar();
             break;
           case 0:
